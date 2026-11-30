@@ -1,0 +1,46 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Airline.Master.cs" Inherits="JTBVacationBooking.Airline.AirlineMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JTB Airline System</title>
+    <link href="~/Airline/Airline.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+<form id="airlineForm" runat="server">
+    <header class="airline-header">
+        <div class="airline-nav-wrap">
+            <a class="airline-brand" href="~/Airline/Default.aspx" runat="server">
+                <span class="airline-badge">AIR</span>
+                <span>
+                    JTB Airline System
+                    <span class="airline-brand-sub">Fleet, Schedules &amp; Web Services (Member 3)</span>
+                </span>
+            </a>
+            <nav class="airline-nav" aria-label="Airline System">
+                <asp:HyperLink ID="NavDashboard" runat="server" NavigateUrl="~/Airline/Default.aspx">Dashboard</asp:HyperLink>
+                <asp:HyperLink ID="NavAirplanes" runat="server" NavigateUrl="~/Airline/Airplanes.aspx">Airplanes</asp:HyperLink>
+                <asp:HyperLink ID="NavFlights" runat="server" NavigateUrl="~/Airline/Flights.aspx">Flights</asp:HyperLink>
+                <asp:HyperLink ID="NavBookings" runat="server" NavigateUrl="~/Airline/Bookings.aspx">Bookings</asp:HyperLink>
+                <asp:HyperLink ID="NavTestServices" runat="server" NavigateUrl="~/Airline/TestServices.aspx">Test Services</asp:HyperLink>
+                <asp:HyperLink ID="NavSoapWsdl" runat="server" NavigateUrl="~/Airline/Services/AirlineWebService.asmx" Target="_blank">ASMX / WSDL</asp:HyperLink>
+                <asp:HyperLink ID="NavMainSite" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-return">&larr; Vacation Site</asp:HyperLink>
+            </nav>
+        </div>
+    </header>
+
+    <main class="airline-shell">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </main>
+
+    <footer class="airline-footer">
+        <div class="airline-footer-inner">
+            <span><strong>JTB Airline System</strong> &middot; SQL Server LocalDB (<code>AirlineSystem.mdf</code>)</span>
+            <span>Endpoints: <code>AirlineAvailability.ashx</code> &middot; <code>AirlineBooking.ashx</code> &middot; <code>AirlineWebService.asmx</code></span>
+        </div>
+    </footer>
+</form>
+</body>
+</html>
