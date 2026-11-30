@@ -1,0 +1,20 @@
+{
+  "mssql.connections": [
+    {
+      "server": "(LocalDB)\\MSSQLLocalDB",
+      "database": "",
+      "authenticationType": "Integrated",
+      "profileName": "AirlineSystem LocalDB (Member 3)",
+      "groupId": "ROOT",
+      "id": "3b3606d3-b643-44e6-8a1b-a342fb18d04e"
+    },
+    {
+      "server": "(LocalDB)\\MSSQLLocalDB",
+      "database": "",
+      "authenticationType": "Integrated",
+      "profileName": "JTBVacationBooking LocalDB (Member 1)",
+      "groupId": "ROOT",
+      "id": "c9d41f11-b276-4d72-b009-62e6db89c0ec"
+    }
+  ]
+}
