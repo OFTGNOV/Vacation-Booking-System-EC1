@@ -9,8 +9,8 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
-[Bb]in/
-[Oo]bj/
+**/[Bb]in/
+**/[Oo]bj/
 [Ll]og/
 [Ll]ogs/
 
@@ -20,10 +20,13 @@ bld/
 *.suo
 *.userosscache
 *.sln.docstates
+slnx.sqlite
+VSWorkspaceState.json
 
 # LocalDB database files (auto-created & seeded on startup)
-App_Data/*.mdf
-App_Data/*.ldf
+**/App_Data/*.mdf
+**/App_Data/*.ldf
+**/App_Data/*.log
 
 # .NET Core / NuGet
 project.lock.json

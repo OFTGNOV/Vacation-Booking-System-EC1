@@ -4,7 +4,7 @@
     {
       "label": "Build",
       "type": "shell",
-      "command": "& 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\MSBuild.exe' 'JTBVacationBooking PROJECT.sln' /p:Configuration=Debug",
+      "command": "& 'C:\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\MSBuild.exe' JTBVacationBooking.sln /p:Configuration=Debug",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -14,20 +14,20 @@
     {
       "label": "Run (IIS Express)",
       "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\start-server.ps1\" -OpenBrowser",
+      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\start-server.ps1\" -OpenBrowser",
       "isBackground": true,
       "problemMatcher": []
     },
     {
       "label": "Inspect Databases (Terminal)",
       "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\App_Data\\inspect-db.ps1\"",
+      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\inspect-db.ps1\"",
       "problemMatcher": []
     },
     {
       "label": "Test Airline Web Services (CLI)",
       "type": "shell",
-      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\test-airline-services.ps1\"",
+      "command": "powershell -ExecutionPolicy Bypass -File \"${workspaceFolder}\\scripts\\test-airline-services.ps1\"",
       "problemMatcher": []
     }
   ]
