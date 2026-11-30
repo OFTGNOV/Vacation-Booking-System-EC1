@@ -20,13 +20,24 @@ public class VacationDemoServices : IHttpHandler
         context.Response.ContentType = "application/json";
         context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
         context.Response.TrySkipIisCustomErrors = true;
-        string mode = ConfigurationManager.AppSettings["VacationServiceMode"] ?? "Demo";
-        if (!context.Request.IsLocal || !String.Equals(mode, "Demo", StringComparison.OrdinalIgnoreCase))
+        if (!context.Request.IsLocal)
         {
             Write(context, 404, new { error = "Demo service disabled." });
             return;
         }
         string operation = context.Request.QueryString["operation"];
+        bool isAirlineOp = operation == "flights" || operation == "bookFlight";
+        bool isCruiseOp = operation == "cruises" || operation == "bookCruise";
+        string fallbackMode = ConfigurationManager.AppSettings["VacationServiceMode"] ?? "Demo";
+        string activeMode = isAirlineOp
+            ? (ConfigurationManager.AppSettings["AirlineServiceMode"] ?? fallbackMode)
+            : (isCruiseOp ? (ConfigurationManager.AppSettings["CruiseServiceMode"] ?? fallbackMode) : fallbackMode);
+
+        if (!String.Equals(activeMode, "Demo", StringComparison.OrdinalIgnoreCase))
+        {
+            Write(context, 404, new { error = "Demo service disabled for this provider." });
+            return;
+        }
         if (operation == "bookFlight" || operation == "bookCruise")
         {
             if (context.Request.HttpMethod != "POST") { Write(context, 405, new { error = "POST required." }); return; }

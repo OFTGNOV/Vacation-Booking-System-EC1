@@ -13,7 +13,6 @@ namespace JTBVacationBooking
 {
     public partial class SearchResults : System.Web.UI.Page
     {
-        // Validated search criteria received from the existing search form.
         protected string DepartureCountry { get; private set; }
         protected string DepartureCity { get; private set; }
         protected string DestinationCountry { get; private set; }
@@ -45,12 +44,12 @@ namespace JTBVacationBooking
 
             SearchSummary.Text = "<p class='search-summary'>" +
                 HttpUtility.HtmlEncode(DepartureCity + ", " + DepartureCountry) +
-                " <span>→</span> " +
+                " <span>&rarr;</span> " +
                 HttpUtility.HtmlEncode(DestinationCity + ", " + DestinationCountry) +
-                " &nbsp;·&nbsp; " +
-                StartDateValue.ToString("dd MMM yyyy") + " – " +
+                " &nbsp;&middot;&nbsp; " +
+                StartDateValue.ToString("dd MMM yyyy") + " &ndash; " +
                 EndDateValue.ToString("dd MMM yyyy") +
-                " &nbsp;·&nbsp; " + AdultsCount + (AdultsCount == 1 ? " adult" : " adults") +
+                " &nbsp;&middot;&nbsp; " + AdultsCount + (AdultsCount == 1 ? " adult" : " adults") +
                 "</p>";
 
             if (!IsPostBack)
@@ -71,39 +70,79 @@ namespace JTBVacationBooking
                 DestinationCountry, DestinationCity, StartDateValue, EndDateValue, AdultsCount, Session["UserId"] });
         }
 
-        // Demo and live searches use the same HTTP/JSON client.
-        private bool IsDemoMode
+        private string FallbackServiceMode
         {
-            get { return String.Equals(ConfigurationManager.AppSettings["VacationServiceMode"] ?? "Demo", "Demo", StringComparison.OrdinalIgnoreCase); }
+            get { return ConfigurationManager.AppSettings["VacationServiceMode"] ?? "Demo"; }
+        }
+
+        private bool IsAirlineDemoMode
+        {
+            get
+            {
+                string mode = ConfigurationManager.AppSettings["AirlineServiceMode"] ?? FallbackServiceMode;
+                return String.Equals(mode, "Demo", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        private bool IsCruiseDemoMode
+        {
+            get
+            {
+                string mode = ConfigurationManager.AppSettings["CruiseServiceMode"] ?? FallbackServiceMode;
+                return String.Equals(mode, "Demo", StringComparison.OrdinalIgnoreCase);
+            }
         }
 
         private void BindServiceSearchResults()
         {
-            ServiceNotice.Text = IsDemoMode
-                ? "Demo mode: search and booking use simulated HTTP services. No real reservations are made. Use fictional passenger details."
-                : "Live service mode: search and booking use the configured services. Confirm the integration contract before enabling bookings.";
+            if (!IsAirlineDemoMode && !IsCruiseDemoMode)
+            {
+                ServiceNotice.Text = "Live service mode: Flights and Cruises are both connected to live booking web services.";
+            }
+            else if (!IsAirlineDemoMode && IsCruiseDemoMode)
+            {
+                ServiceNotice.Text = "Airline Service: LIVE (SQL Server LocalDB AirlineSystem.mdf) · Cruise Service: Demo (local mock until Member 4 connects).";
+            }
+            else if (IsAirlineDemoMode && !IsCruiseDemoMode)
+            {
+                ServiceNotice.Text = "Airline Service: Demo · Cruise Service: LIVE.";
+            }
+            else
+            {
+                ServiceNotice.Text = "Demo mode: search and booking use simulated HTTP services. No real reservations are made.";
+            }
 
             BindFlights(DepartureFlights, DepartureStatus, DepartureCountry, DepartureCity, StartDateValue);
-            // The return journey starts from the vacation destination.
             BindFlights(ReturnFlights, ReturnStatus, DestinationCountry, DestinationCity, EndDateValue);
             BindCruises();
         }
 
-        private string GetEndpoint(string setting, string operation)
+        private string GetEndpoint(string setting, string operation, bool useDemo)
         {
-            if (IsDemoMode)
+            if (useDemo)
             {
-                // Do not construct a server request to an arbitrary Host header.
                 if (!Request.IsLocal || !Request.Url.IsLoopback)
                     throw new InvalidOperationException("Demo mode requires a local loopback URL.");
                 return Request.Url.GetLeftPart(UriPartial.Authority) +
                     ResolveUrl("~/VacationDemoServices.ashx") + "?operation=" + operation;
             }
-            if (!String.Equals(ConfigurationManager.AppSettings["VacationServiceMode"], "Live", StringComparison.OrdinalIgnoreCase))
+
+            string modeSetting = (operation == "flights" || operation == "bookFlight") ? "AirlineServiceMode" : "CruiseServiceMode";
+            string configuredMode = ConfigurationManager.AppSettings[modeSetting] ?? FallbackServiceMode;
+            if (!String.Equals(configuredMode, "Live", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Unknown service mode.");
-            string endpoint = ConfigurationManager.AppSettings[setting];
+
+            string endpoint = (ConfigurationManager.AppSettings[setting] ?? "").Trim();
             if (String.IsNullOrWhiteSpace(endpoint))
                 throw new InvalidOperationException("Service endpoint not configured.");
+
+            if (endpoint.StartsWith("~/", StringComparison.Ordinal) || endpoint.StartsWith("/", StringComparison.Ordinal))
+            {
+                if (!Request.Url.IsLoopback && !Request.IsSecureConnection)
+                    throw new InvalidOperationException("Relative live service endpoints require HTTPS or local loopback HTTP.");
+                return Request.Url.GetLeftPart(UriPartial.Authority) + ResolveUrl(endpoint);
+            }
+
             return endpoint;
         }
 
@@ -134,7 +173,7 @@ namespace JTBVacationBooking
             list.Items.Clear();
             try
             {
-                var flights = GetJson<List<FlightOption>>(GetEndpoint("AirlineAvailabilityUrl", "flights"),
+                var flights = GetJson<List<FlightOption>>(GetEndpoint("AirlineAvailabilityUrl", "flights", IsAirlineDemoMode),
                     new Dictionary<string, string> {
                         { "country", country }, { "city", city }, { "date", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }
                     });
@@ -149,10 +188,19 @@ namespace JTBVacationBooking
                         throw new InvalidOperationException("Invalid flight data.");
                     if (departure.Date != date.Date) continue;
                     if (!ids.Add(flight.flight_id)) throw new InvalidOperationException("Duplicate flight ID.");
-                    string currency = String.IsNullOrWhiteSpace(flight.currency) ? "" : flight.currency + " ";
-                    AddOption(list, flight.flight_id, "Flight " + flight.flight_id + " | Airplane " + flight.airplane_id +
+
+                    string currency = String.IsNullOrWhiteSpace(flight.currency) ? "USD " : flight.currency + " ";
+                    string carrierInfo = !String.IsNullOrWhiteSpace(flight.airline_name)
+                        ? flight.airline_name + " (" + flight.airplane_id + ")"
+                        : "Airplane " + flight.airplane_id;
+                    string seatsNote = flight.available_seats.HasValue
+                        ? " | " + flight.available_seats.Value + " seats open"
+                        : "";
+
+                    AddOption(list, flight.flight_id,
+                        "Flight " + flight.flight_id + " | " + carrierInfo +
                         " | " + departure.ToString("dd MMM yyyy, HH:mm") + " | " + currency +
-                        flight.price.Value.ToString("N2", CultureInfo.InvariantCulture));
+                        flight.price.Value.ToString("N2", CultureInfo.InvariantCulture) + seatsNote);
                 }
                 status.Text = list.Items.Count == 0 ? "No flights available for this location and date." : "";
             }
@@ -171,8 +219,7 @@ namespace JTBVacationBooking
             ViewState["CruiseNames"] = null;
             try
             {
-                // Accept the assignment's room-type string array, or objects containing optional cruise information.
-                var results = GetJson<object[]>(GetEndpoint("CruiseAvailabilityUrl", "cruises"),
+                var results = GetJson<object[]>(GetEndpoint("CruiseAvailabilityUrl", "cruises", IsCruiseDemoMode),
                     new Dictionary<string, string> {
                         { "check_in_date", StartDateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) },
                         { "check_out_date", EndDateValue.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) }
@@ -216,6 +263,9 @@ namespace JTBVacationBooking
             public string departure_date_time { get; set; }
             public decimal? price { get; set; }
             public string currency { get; set; }
+            public string airline_name { get; set; }
+            public string aircraft_model { get; set; }
+            public int? available_seats { get; set; }
         }
 
         private static void AddOption(RadioButtonList list, string id, string description)
@@ -249,8 +299,7 @@ namespace JTBVacationBooking
             SelectionMessage.Text = "Selected departure: " + HttpUtility.HtmlDecode(DepartureFlights.SelectedItem.Text) +
                 "\nSelected return: " + HttpUtility.HtmlDecode(ReturnFlights.SelectedItem.Text) +
                 "\nSelected cruise: " + HttpUtility.HtmlDecode(CruiseRooms.SelectedItem.Text) +
-                "\nAdults: " + AdultsCount + "\nSelection only. No booking has been made.";
-
+                "\nAdults: " + AdultsCount + "\nEnter adult passenger details below and confirm your booking.";
         }
 
         private string SelectionKey()
@@ -301,9 +350,10 @@ namespace JTBVacationBooking
                 BookButton.Enabled = false;
                 return;
             }
-            if (!IsDemoMode && !String.Equals(ConfigurationManager.AppSettings["EnableLiveBookings"], "true", StringComparison.OrdinalIgnoreCase))
+            bool anyLive = !IsAirlineDemoMode || !IsCruiseDemoMode;
+            if (anyLive && !String.Equals(ConfigurationManager.AppSettings["EnableLiveBookings"], "true", StringComparison.OrdinalIgnoreCase))
             {
-                BookingMessage.Text = "Live bookings are disabled until the team confirms the actual service contracts.";
+                BookingMessage.Text = "Live bookings are disabled until EnableLiveBookings is set to true in Web.config.";
                 return;
             }
             var names = new[] { Name1, Name2, Name3, Name4, Name5, Name6, Name7, Name8 };
@@ -333,8 +383,8 @@ namespace JTBVacationBooking
             string airlineEndpoint, cruiseEndpoint;
             try
             {
-                airlineEndpoint = GetEndpoint("AirlineBookingUrl", "bookFlight");
-                cruiseEndpoint = GetEndpoint("CruiseBookingUrl", "bookCruise");
+                airlineEndpoint = GetEndpoint("AirlineBookingUrl", "bookFlight", IsAirlineDemoMode);
+                cruiseEndpoint = GetEndpoint("CruiseBookingUrl", "bookCruise", IsCruiseDemoMode);
                 foreach (string endpoint in new[] { airlineEndpoint, cruiseEndpoint })
                 {
                     var uri = new Uri(endpoint);
@@ -346,7 +396,6 @@ namespace JTBVacationBooking
                 BookingMessage.Text = "Booking endpoints are not configured correctly. No requests were sent.";
                 return;
             }
-            // Consume the review token before making requests. No automatic retry after a partial/uncertain outcome.
             Session.Remove("Member2BookingToken");
             ViewState["Attempted"] = true;
             BookButton.Enabled = false;
@@ -359,7 +408,7 @@ namespace JTBVacationBooking
                 {
                     for (int j = 0; j < 2; j++)
                     {
-                        operation = "Adult " + (i + 1) + (j == 0 ? " departure flight" : " return flight");
+                        operation = "Adult " + (i + 1) + " (" + passengerNames[i] + ") " + (j == 0 ? "departure flight" : "return flight");
                         var reply = PostBooking(airlineEndpoint, new Dictionary<string, string> {
                             { "flight_id", j == 0 ? DepartureFlights.SelectedValue : ReturnFlights.SelectedValue },
                             { "name", passengerNames[i] }, { "dob", passengerDobs[i] }
@@ -375,17 +424,23 @@ namespace JTBVacationBooking
                 if (!String.IsNullOrWhiteSpace(cruiseNames[roomIndex])) cruiseData.Add("cruise_name", cruiseNames[roomIndex]);
                 var cruiseReply = PostBooking(cruiseEndpoint, cruiseData);
                 if (cruiseReply == null || !cruiseReply.success || String.IsNullOrWhiteSpace(cruiseReply.room_number)) throw new InvalidOperationException();
-                lines.Add("Cruise: " + roomTypes[roomIndex] + ", room " + cruiseReply.room_number + Reference(cruiseReply));
-                BookingMessage.Text = (IsDemoMode ? "SIMULATED booking confirmed — no real reservation." : "Booking confirmed by the configured services.") + "\n" + String.Join("\n", lines);
+                lines.Add("Cruise (" + (IsCruiseDemoMode ? "Demo" : "Live") + "): " + roomTypes[roomIndex] + ", room " + cruiseReply.room_number + Reference(cruiseReply));
+
+                string header = (IsAirlineDemoMode && IsCruiseDemoMode)
+                    ? "SIMULATED booking confirmed — no real reservation."
+                    : (!IsAirlineDemoMode && IsCruiseDemoMode)
+                        ? "Booking processed: Flight seats persisted in LIVE Airline database; Cruise room confirmed in Demo mode."
+                        : "Booking confirmed by the configured live services.";
+                BookingMessage.Text = header + "\n" + String.Join("\n", lines);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceWarning("Booking request failed: " + ex.GetType().Name);
-                BookingMessage.Text = (IsDemoMode ? "SIMULATED booking incomplete." : "Booking incomplete or uncertain.") + "\n" + String.Join("\n", lines) +
+                BookingMessage.Text = ((IsAirlineDemoMode && IsCruiseDemoMode) ? "SIMULATED booking incomplete." : "Booking incomplete or uncertain.") + "\n" + String.Join("\n", lines) +
                     "\nCould not confirm: " + operation + ". Remaining requests were not sent. Check the service before retrying; earlier requests may have succeeded.";
             }
             BookingPanel.Visible = false;
-            SelectionMessage.Text = "Booking request processed. See the result below.";
+            SelectionMessage.Text = "Booking request processed. See the confirmation details below.";
         }
 
         private static string Reference(BookingReply reply)
@@ -400,15 +455,17 @@ namespace JTBVacationBooking
             DestinationCountry = (Request.QueryString["destinationCountry"] ?? "").Trim();
             DestinationCity = (Request.QueryString["destinationCity"] ?? "").Trim();
 
+            DateTime start;
+            DateTime end;
             int adults;
             if (String.IsNullOrWhiteSpace(DepartureCountry) ||
                 String.IsNullOrWhiteSpace(DepartureCity) ||
                 String.IsNullOrWhiteSpace(DestinationCountry) ||
                 String.IsNullOrWhiteSpace(DestinationCity) ||
                 !DateTime.TryParseExact(Request.QueryString["startDate"], "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime start) ||
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out start) ||
                 !DateTime.TryParseExact(Request.QueryString["endDate"], "yyyy-MM-dd",
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime end) ||
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out end) ||
                 !Int32.TryParse(Request.QueryString["adults"], out adults) ||
                 adults < 1 || adults > 8 || start.Date < DateTime.Today || end.Date <= start.Date)
                 return false;

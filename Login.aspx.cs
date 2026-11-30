@@ -1,7 +1,6 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Configuration;
 using System.Web.Security;
 
 namespace JTBVacationBooking
@@ -15,18 +14,24 @@ namespace JTBVacationBooking
                 Response.Redirect("~/Default.aspx", true);
                 return;
             }
+
+            if (!IsPostBack && String.Equals(Request.QueryString["registered"], "1", StringComparison.Ordinal))
+            {
+                RegisteredBanner.Visible = true;
+            }
         }
 
         protected void LoginButton_Click(object sender, EventArgs e)
         {
             if (!Page.IsValid) return;
 
+            VacationDatabaseHelper.EnsureDatabaseInitialized();
+
             string email = Email.Text.Trim().ToLowerInvariant();
             const string sql = @"SELECT UserId, FullName, Email, PasswordHash, PasswordSalt
                                  FROM dbo.Users WHERE Email = @Email AND IsActive = 1";
 
-            using (SqlConnection con = new SqlConnection(
-                ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+            using (SqlConnection con = new SqlConnection(VacationDatabaseHelper.ConnectionString))
             using (SqlCommand cmd = new SqlCommand(sql, con))
             {
                 cmd.Parameters.Add("@Email", SqlDbType.NVarChar, 254).Value = email;

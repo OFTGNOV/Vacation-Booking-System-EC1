@@ -5,22 +5,23 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JTB Vacation Booking</title>
-    <link href="Site.css" rel="stylesheet" />
+    <link href="~/Site.css" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
 <form id="form1" runat="server">
     <header class="site-header">
         <div class="nav-wrap">
-            <a class="brand" href="Default.aspx">
+            <a class="brand" href="~/Default.aspx" runat="server">
                 <span class="brand-mark">JTB</span>
                 <span>Vacation Booking</span>
             </a>
-            <nav class="main-nav">
-                <a href="Default.aspx">Search vacations</a>
+            <nav class="main-nav" aria-label="Primary">
+                <asp:HyperLink ID="NavSearch" runat="server" NavigateUrl="~/Default.aspx">Search vacations</asp:HyperLink>
+                <asp:HyperLink ID="NavAirlinePortal" runat="server" NavigateUrl="~/Airline/Default.aspx" CssClass="nav-portal-link">Airline Portal</asp:HyperLink>
                 <asp:PlaceHolder ID="LoggedOutNav" runat="server">
-                    <a href="Login.aspx">Log in</a>
-                    <a class="nav-cta" href="Register.aspx">Create account</a>
+                    <asp:HyperLink ID="NavLogin" runat="server" NavigateUrl="~/Login.aspx">Log in</asp:HyperLink>
+                    <asp:HyperLink ID="NavRegister" runat="server" NavigateUrl="~/Register.aspx" CssClass="nav-cta">Create account</asp:HyperLink>
                 </asp:PlaceHolder>
                 <asp:PlaceHolder ID="LoggedInNav" runat="server" Visible="false">
                     <asp:Label ID="WelcomeLabel" runat="server" CssClass="welcome-label" />
@@ -36,6 +37,7 @@
 
     <footer class="site-footer">
         <div>Jamaica Tourist Board Vacation Booking</div>
+        <div class="footer-small">Connected to Live JTB Airline System &middot; Enterprise Computing 1</div>
     </footer>
 </form>
 </body>

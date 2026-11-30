@@ -1,7 +1,6 @@
 using System;
 using System.Data;
 using System.Data.SqlClient;
-using System.Configuration;
 using System.Text.RegularExpressions;
 
 namespace JTBVacationBooking
@@ -28,6 +27,8 @@ namespace JTBVacationBooking
                 return;
             }
 
+            VacationDatabaseHelper.EnsureDatabaseInitialized();
+
             byte[] salt;
             byte[] hash = PasswordHasher.HashPassword(password, out salt);
 
@@ -37,8 +38,7 @@ namespace JTBVacationBooking
 
             try
             {
-                using (SqlConnection con = new SqlConnection(
-                    ConfigurationManager.ConnectionStrings["DefaultConnection"].ConnectionString))
+                using (SqlConnection con = new SqlConnection(VacationDatabaseHelper.ConnectionString))
                 using (SqlCommand cmd = new SqlCommand(sql, con))
                 {
                     cmd.Parameters.Add("@FullName", SqlDbType.NVarChar, 120).Value = name;
@@ -53,7 +53,6 @@ namespace JTBVacationBooking
             }
             catch (SqlException ex)
             {
-                // SQL Server unique-key violation for an email already registered.
                 if (ex.Number == 2601 || ex.Number == 2627)
                     RegisterMessage.Text = "An account with this email address already exists.";
                 else
