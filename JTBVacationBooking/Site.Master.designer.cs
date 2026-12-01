@@ -6,6 +6,7 @@ namespace JTBVacationBooking
         protected global::System.Web.UI.HtmlControls.HtmlForm form1;
         protected global::System.Web.UI.WebControls.HyperLink NavSearch;
         protected global::System.Web.UI.WebControls.HyperLink NavAirlinePortal;
+        protected global::System.Web.UI.WebControls.HyperLink NavCruisePortal;
         protected global::System.Web.UI.WebControls.PlaceHolder LoggedOutNav;
         protected global::System.Web.UI.WebControls.HyperLink NavLogin;
         protected global::System.Web.UI.WebControls.HyperLink NavRegister;

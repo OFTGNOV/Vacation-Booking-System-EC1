@@ -5,6 +5,7 @@ using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Web.Hosting;
 
 namespace JTBVacationBooking
@@ -93,7 +94,7 @@ namespace JTBVacationBooking
             }
         }
 
-        private static string GetAppDataFolderPath()
+        internal static string GetAppDataFolderPath()
         {
             if (HostingEnvironment.IsHosted)
             {
@@ -111,6 +112,46 @@ namespace JTBVacationBooking
             }
 
             return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data");
+        }
+
+        internal static void RunSchemaScript(string connectionString, string schemaFileName)
+        {
+            if (string.IsNullOrWhiteSpace(connectionString))
+            {
+                throw new ArgumentException("Connection string is required.", "connectionString");
+            }
+
+            if (string.IsNullOrWhiteSpace(schemaFileName))
+            {
+                throw new ArgumentException("Schema file name is required.", "schemaFileName");
+            }
+
+            string schemaFile = Path.Combine(GetAppDataFolderPath(), schemaFileName);
+            if (!File.Exists(schemaFile))
+            {
+                throw new FileNotFoundException("Database schema script was not found.", schemaFile);
+            }
+
+            string scriptContent = File.ReadAllText(schemaFile);
+            string[] batches = Regex.Split(scriptContent, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                foreach (string batch in batches)
+                {
+                    string trimmed = batch.Trim();
+                    if (string.IsNullOrEmpty(trimmed))
+                    {
+                        continue;
+                    }
+
+                    using (SqlCommand cmd = new SqlCommand(trimmed, conn))
+                    {
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+            }
         }
 
         internal static void EnsureLocalDbCatalogOnline(string mdfPath, string ldfPath, string catalogName, string currentAppDataDir)

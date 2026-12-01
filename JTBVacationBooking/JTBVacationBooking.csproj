@@ -68,11 +68,12 @@
     <Content Include="SearchResults.aspx" />
     <Content Include="Site.Master" />
     <Content Include="Web.config" />
+    <Content Include="Content\AdminPortal.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Services\VacationDemoServices.ashx" />
     <Content Include="App_Data\airline-schema.sql" />
+    <Content Include="App_Data\cruise-schema.sql" />
     <Content Include="Database\CreateDatabase.sql" />
-    <Content Include="Airline\Content\Airline.css" />
     <Content Include="Airline\Airline.Master" />
     <Content Include="Airline\Default.aspx" />
     <Content Include="Airline\Airplanes.aspx" />
@@ -82,6 +83,15 @@
     <Content Include="Airline\Services\AirlineAvailability.ashx" />
     <Content Include="Airline\Services\AirlineBooking.ashx" />
     <Content Include="Airline\Services\AirlineWebService.asmx" />
+    <Content Include="Cruise\Cruise.Master" />
+    <Content Include="Cruise\Default.aspx" />
+    <Content Include="Cruise\Cruises.aspx" />
+    <Content Include="Cruise\Rooms.aspx" />
+    <Content Include="Cruise\Bookings.aspx" />
+    <Content Include="Cruise\TestServices.aspx" />
+    <Content Include="Cruise\Services\CruiseAvailability.ashx" />
+    <Content Include="Cruise\Services\CruiseBooking.ashx" />
+    <Content Include="Cruise\Services\CruiseWebService.asmx" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Default.aspx.cs">
@@ -107,6 +117,7 @@
     </Compile>
     <Compile Include="Models\PasswordHasher.cs" />
     <Compile Include="Models\VacationDatabaseHelper.cs" />
+    <Compile Include="Models\WebServiceUtility.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Register.aspx.cs">
       <DependentUpon>Register.aspx</DependentUpon>
@@ -176,6 +187,55 @@
     <Compile Include="Airline\Models\AirlineService.cs" />
     <Compile Include="Airline\Services\AirlineWebService.asmx.cs">
       <DependentUpon>AirlineWebService.asmx</DependentUpon>
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Cruise\Cruise.Master.cs">
+      <DependentUpon>Cruise.Master</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\Cruise.Master.designer.cs">
+      <DependentUpon>Cruise.Master</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\Default.aspx.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\Default.aspx.designer.cs">
+      <DependentUpon>Default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\Cruises.aspx.cs">
+      <DependentUpon>Cruises.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\Cruises.aspx.designer.cs">
+      <DependentUpon>Cruises.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\Rooms.aspx.cs">
+      <DependentUpon>Rooms.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\Rooms.aspx.designer.cs">
+      <DependentUpon>Rooms.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\Bookings.aspx.cs">
+      <DependentUpon>Bookings.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\Bookings.aspx.designer.cs">
+      <DependentUpon>Bookings.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\TestServices.aspx.cs">
+      <DependentUpon>TestServices.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Cruise\TestServices.aspx.designer.cs">
+      <DependentUpon>TestServices.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Cruise\Models\CruiseDatabaseHelper.cs" />
+    <Compile Include="Cruise\Models\CruiseModels.cs" />
+    <Compile Include="Cruise\Models\CruiseService.cs" />
+    <Compile Include="Cruise\Services\CruiseWebService.asmx.cs">
+      <DependentUpon>CruiseWebService.asmx</DependentUpon>
       <SubType>Component</SubType>
     </Compile>
   </ItemGroup>

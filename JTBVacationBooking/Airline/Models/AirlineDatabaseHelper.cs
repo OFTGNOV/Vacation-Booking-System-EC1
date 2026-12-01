@@ -5,8 +5,6 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
-using System.Text.RegularExpressions;
-using System.Web.Hosting;
 
 namespace JTBVacationBooking.Airline.Models
 {
@@ -78,7 +76,7 @@ namespace JTBVacationBooking.Airline.Models
 
                 try
                 {
-                    string appDataPath = GetAppDataFolderPath();
+                    string appDataPath = VacationDatabaseHelper.GetAppDataFolderPath();
                     if (!Directory.Exists(appDataPath))
                     {
                         Directory.CreateDirectory(appDataPath);
@@ -99,7 +97,7 @@ namespace JTBVacationBooking.Airline.Models
 
                     if (!_isInitialized)
                     {
-                        RunSchemaScript(appDataPath);
+                        VacationDatabaseHelper.RunSchemaScript(ConnectionString, "airline-schema.sql");
                         SeedDefaultAirplanes();
                     }
 
@@ -111,56 +109,6 @@ namespace JTBVacationBooking.Airline.Models
                 {
                     VacationDatabaseHelper.LogDiagnosticError("AirlineDatabaseHelper.EnsureDatabaseInitialized", ex);
                     throw;
-                }
-            }
-        }
-
-        private static string GetAppDataFolderPath()
-        {
-            if (HostingEnvironment.IsHosted)
-            {
-                string mapped = HostingEnvironment.MapPath("~/App_Data");
-                if (!string.IsNullOrEmpty(mapped))
-                {
-                    return mapped;
-                }
-            }
-
-            object dataDir = AppDomain.CurrentDomain.GetData("DataDirectory");
-            if (dataDir != null && !string.IsNullOrEmpty(dataDir.ToString()))
-            {
-                return dataDir.ToString();
-            }
-
-            return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "App_Data");
-        }
-
-        private static void RunSchemaScript(string appDataPath)
-        {
-            string schemaFile = Path.Combine(appDataPath, "airline-schema.sql");
-            if (!File.Exists(schemaFile))
-            {
-                return;
-            }
-
-            string scriptContent = File.ReadAllText(schemaFile);
-            string[] batches = Regex.Split(scriptContent, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase);
-
-            using (SqlConnection conn = new SqlConnection(ConnectionString))
-            {
-                conn.Open();
-                foreach (string batch in batches)
-                {
-                    string trimmed = batch.Trim();
-                    if (string.IsNullOrEmpty(trimmed))
-                    {
-                        continue;
-                    }
-
-                    using (SqlCommand cmd = new SqlCommand(trimmed, conn))
-                    {
-                        cmd.ExecuteNonQuery();
-                    }
                 }
             }
         }

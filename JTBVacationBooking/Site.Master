@@ -19,6 +19,7 @@
             <nav class="main-nav" aria-label="Primary">
                 <asp:HyperLink ID="NavSearch" runat="server" NavigateUrl="~/Default.aspx">Search vacations</asp:HyperLink>
                 <asp:HyperLink ID="NavAirlinePortal" runat="server" NavigateUrl="~/Airline/Default.aspx" CssClass="nav-portal-link">Airline Portal</asp:HyperLink>
+                <asp:HyperLink ID="NavCruisePortal" runat="server" NavigateUrl="~/Cruise/Default.aspx" CssClass="nav-portal-link nav-cruise-link">Cruise Portal</asp:HyperLink>
                 <asp:PlaceHolder ID="LoggedOutNav" runat="server">
                     <asp:HyperLink ID="NavLogin" runat="server" NavigateUrl="~/Login.aspx">Log in</asp:HyperLink>
                     <asp:HyperLink ID="NavRegister" runat="server" NavigateUrl="~/Register.aspx" CssClass="nav-cta">Create account</asp:HyperLink>
@@ -37,7 +38,7 @@
 
     <footer class="site-footer">
         <div>Jamaica Tourist Board Vacation Booking</div>
-        <div class="footer-small">Connected to Live JTB Airline System &middot; Enterprise Computing 1</div>
+        <div class="footer-small">Connected to Live JTB Airline &amp; Cruise Systems &middot; Enterprise Computing 1</div>
     </footer>
 </form>
 </body>

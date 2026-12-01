@@ -2,6 +2,7 @@ using System;
 using System.Net;
 using System.Web;
 using JTBVacationBooking.Airline.Models;
+using JTBVacationBooking.Cruise.Models;
 
 namespace JTBVacationBooking
 {
@@ -27,6 +28,15 @@ namespace JTBVacationBooking
             catch (Exception ex)
             {
                 VacationDatabaseHelper.LogDiagnosticError("Application_Start(AirlineDatabaseHelper)", ex);
+            }
+
+            try
+            {
+                CruiseDatabaseHelper.EnsureDatabaseInitialized();
+            }
+            catch (Exception ex)
+            {
+                VacationDatabaseHelper.LogDiagnosticError("Global.Application_Start (Cruise)", ex);
             }
         }
 

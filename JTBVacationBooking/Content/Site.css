@@ -143,6 +143,16 @@ a {
         text-decoration: none;
     }
 
+.nav-cruise-link {
+    background: #fdf1ec;
+    border-color: #e8b9a5 !important;
+    color: #8a3a1c !important;
+}
+
+    .nav-cruise-link:hover {
+        background: #fbe3d9;
+    }
+
 .nav-cta {
     padding: 0 16px !important;
     border-radius: 8px;

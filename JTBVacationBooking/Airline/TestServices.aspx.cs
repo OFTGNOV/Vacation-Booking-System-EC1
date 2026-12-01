@@ -1,16 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.IO;
-using System.Net;
 using System.Security;
-using System.Text;
 using System.Web;
 using System.Web.Script.Serialization;
 using System.Web.UI.WebControls;
-using System.Xml;
 using System.Xml.Linq;
 using JTBVacationBooking.Airline.Models;
+using JTBVacationBooking.Models;
 
 namespace JTBVacationBooking.Airline
 {
@@ -54,8 +51,8 @@ namespace JTBVacationBooking.Airline
 </soap:Envelope>";
 
                 int statusCode;
-                string rawBody = SendHttpRequest(soapUrl, "POST", "text/xml; charset=utf-8", "http://jtbvacationbooking.local/airline/GetAvailableFlights", envelope, out statusCode);
-                LitAvailRaw.Text = FormatXmlSafe(rawBody);
+                string rawBody = WebServiceUtility.SendHttpRequest(soapUrl, "POST", "text/xml; charset=utf-8", "http://jtbvacationbooking.local/airline/GetAvailableFlights", envelope, out statusCode);
+                LitAvailRaw.Text = WebServiceUtility.FormatXmlSafe(rawBody);
 
                 List<FlightAvailabilityDto> parsed = ParseSoapFlights(rawBody);
                 LitAvailSummary.Text = "SOAP 1.1 HTTP " + statusCode + " — " + parsed.Count + " flight(s) returned from AirlineWebService.asmx.";
@@ -74,7 +71,7 @@ namespace JTBVacationBooking.Airline
                     "&date=" + HttpUtility.UrlEncode(dateText);
 
                 int statusCode;
-                string rawBody = SendHttpRequest(jsonUrl, "GET", null, null, null, out statusCode);
+                string rawBody = WebServiceUtility.SendHttpRequest(jsonUrl, "GET", null, null, null, out statusCode);
                 LitAvailRaw.Text = rawBody;
 
                 if (statusCode == 200)
@@ -131,8 +128,8 @@ namespace JTBVacationBooking.Airline
 </soap:Envelope>";
 
                 int statusCode;
-                string rawBody = SendHttpRequest(soapUrl, "POST", "text/xml; charset=utf-8", "http://jtbvacationbooking.local/airline/BookFlight", envelope, out statusCode);
-                LitBookRaw.Text = FormatXmlSafe(rawBody);
+                string rawBody = WebServiceUtility.SendHttpRequest(soapUrl, "POST", "text/xml; charset=utf-8", "http://jtbvacationbooking.local/airline/BookFlight", envelope, out statusCode);
+                LitBookRaw.Text = WebServiceUtility.FormatXmlSafe(rawBody);
 
                 FlightBookingResultDto reply = ParseSoapBooking(rawBody);
                 if (reply != null && reply.success)
@@ -159,7 +156,7 @@ namespace JTBVacationBooking.Airline
                 });
 
                 int statusCode;
-                string rawBody = SendHttpRequest(jsonUrl, "POST", "application/json; charset=utf-8", null, payload, out statusCode);
+                string rawBody = WebServiceUtility.SendHttpRequest(jsonUrl, "POST", "application/json; charset=utf-8", null, payload, out statusCode);
                 LitBookRaw.Text = rawBody;
 
                 try
@@ -184,59 +181,6 @@ namespace JTBVacationBooking.Airline
             }
         }
 
-        private static string SendHttpRequest(string url, string method, string contentType, string soapAction, string body, out int statusCode)
-        {
-            HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
-            req.Method = method;
-            req.Timeout = 10000;
-            req.ReadWriteTimeout = 10000;
-            req.AllowAutoRedirect = false;
-
-            if (!string.IsNullOrEmpty(contentType))
-            {
-                req.ContentType = contentType;
-            }
-            if (!string.IsNullOrEmpty(soapAction))
-            {
-                req.Headers["SOAPAction"] = "\"" + soapAction + "\"";
-            }
-
-            if (!string.IsNullOrEmpty(body))
-            {
-                byte[] bytes = Encoding.UTF8.GetBytes(body);
-                req.ContentLength = bytes.Length;
-                using (Stream reqStream = req.GetRequestStream())
-                {
-                    reqStream.Write(bytes, 0, bytes.Length);
-                }
-            }
-
-            try
-            {
-                using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
-                using (StreamReader reader = new StreamReader(resp.GetResponseStream()))
-                {
-                    statusCode = (int)resp.StatusCode;
-                    return reader.ReadToEnd();
-                }
-            }
-            catch (WebException ex)
-            {
-                HttpWebResponse errResp = ex.Response as HttpWebResponse;
-                if (errResp != null)
-                {
-                    statusCode = (int)errResp.StatusCode;
-                    using (StreamReader reader = new StreamReader(errResp.GetResponseStream()))
-                    {
-                        return reader.ReadToEnd();
-                    }
-                }
-
-                statusCode = 0;
-                return ex.Message;
-            }
-        }
-
         private static List<FlightAvailabilityDto> ParseSoapFlights(string xml)
         {
             List<FlightAvailabilityDto> list = new List<FlightAvailabilityDto>();
@@ -255,11 +199,11 @@ namespace JTBVacationBooking.Airline
 
                     list.Add(new FlightAvailabilityDto
                     {
-                        flight_id = GetElementValue(node, ns, "flight_id"),
-                        airplane_id = GetElementValue(node, ns, "airplane_id"),
-                        departure_date_time = GetElementValue(node, ns, "departure_date_time"),
+                        flight_id = WebServiceUtility.GetXmlElementValue(node, ns, "flight_id"),
+                        airplane_id = WebServiceUtility.GetXmlElementValue(node, ns, "airplane_id"),
+                        departure_date_time = WebServiceUtility.GetXmlElementValue(node, ns, "departure_date_time"),
                         price = price,
-                        currency = GetElementValue(node, ns, "currency")
+                        currency = WebServiceUtility.GetXmlElementValue(node, ns, "currency")
                     });
                 }
             }
@@ -284,40 +228,21 @@ namespace JTBVacationBooking.Airline
                 if (node == null) return null;
 
                 bool ok = false;
-                bool.TryParse(GetElementValue(node, ns, "success"), out ok);
+                bool.TryParse(WebServiceUtility.GetXmlElementValue(node, ns, "success"), out ok);
                 return new FlightBookingResultDto
                 {
                     success = ok,
-                    booking_id = GetElementValue(node, ns, "booking_id"),
-                    seat_number = GetElementValue(node, ns, "seat_number"),
-                    flight_id = GetElementValue(node, ns, "flight_id"),
-                    airplane_id = GetElementValue(node, ns, "airplane_id"),
-                    passenger_name = GetElementValue(node, ns, "passenger_name"),
-                    error = GetElementValue(node, ns, "error")
+                    booking_id = WebServiceUtility.GetXmlElementValue(node, ns, "booking_id"),
+                    seat_number = WebServiceUtility.GetXmlElementValue(node, ns, "seat_number"),
+                    flight_id = WebServiceUtility.GetXmlElementValue(node, ns, "flight_id"),
+                    airplane_id = WebServiceUtility.GetXmlElementValue(node, ns, "airplane_id"),
+                    passenger_name = WebServiceUtility.GetXmlElementValue(node, ns, "passenger_name"),
+                    error = WebServiceUtility.GetXmlElementValue(node, ns, "error")
                 };
             }
             catch
             {
                 return null;
-            }
-        }
-
-        private static string GetElementValue(XElement parent, XNamespace ns, string localName)
-        {
-            XElement el = parent.Element(ns + localName);
-            return el != null ? el.Value : string.Empty;
-        }
-
-        private static string FormatXmlSafe(string rawXml)
-        {
-            try
-            {
-                XDocument doc = XDocument.Parse(rawXml);
-                return doc.ToString();
-            }
-            catch
-            {
-                return rawXml;
             }
         }
     }

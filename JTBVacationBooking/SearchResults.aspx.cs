@@ -97,7 +97,7 @@ namespace JTBVacationBooking
         {
             if (!IsAirlineDemoMode && !IsCruiseDemoMode)
             {
-                ServiceNotice.Text = "Live service mode: Flights and Cruises are both connected to live booking web services.";
+                ServiceNotice.Text = "Live Service Mode: Flights (AirlineSystem.mdf) & Cruises (CruiseSystem.mdf) are connected to live SQL Server web services.";
             }
             else if (!IsAirlineDemoMode && IsCruiseDemoMode)
             {
@@ -231,15 +231,17 @@ namespace JTBVacationBooking
                 {
                     string roomType = result as string;
                     string cruiseName = null;
+                    string extras = "";
                     var fields = result as IDictionary<string, object>;
                     if (fields != null)
                     {
                         object value;
                         if (fields.TryGetValue("room_type", out value)) roomType = value as string;
                         if (fields.TryGetValue("cruise_name", out value)) cruiseName = value as string;
+                        extras = CruiseExtras(fields);
                     }
                     if (String.IsNullOrWhiteSpace(roomType)) throw new InvalidOperationException("Invalid room type.");
-                    string description = String.IsNullOrWhiteSpace(cruiseName) ? roomType : cruiseName + " - " + roomType;
+                    string description = (String.IsNullOrWhiteSpace(cruiseName) ? roomType : cruiseName + " - " + roomType) + extras;
                     AddOption(CruiseRooms, CruiseRooms.Items.Count.ToString(CultureInfo.InvariantCulture), description);
                     roomTypes.Add(roomType);
                     cruiseNames.Add(cruiseName ?? "");
@@ -254,6 +256,51 @@ namespace JTBVacationBooking
                 System.Diagnostics.Trace.TraceWarning("Cruise availability request failed: " + ex.GetType().Name);
                 CruiseStatus.Text = "The cruise service is unavailable or returned invalid results. Please try again.";
             }
+        }
+
+        // Optional enrichment from the live Cruise service; absent fields are simply skipped.
+        private static string CruiseExtras(IDictionary<string, object> fields)
+        {
+            var parts = new List<string>();
+            string currency = (ReadField(fields, "currency") as string) ?? "USD";
+            decimal nightly, total;
+            int occupancy, open;
+            if (TryReadDecimal(fields, "nightly_rate", out nightly))
+            {
+                string rate = currency + " " + nightly.ToString("N2", CultureInfo.InvariantCulture) + "/night";
+                if (TryReadDecimal(fields, "total_price", out total))
+                    rate += " (" + currency + " " + total.ToString("N2", CultureInfo.InvariantCulture) + " total)";
+                parts.Add(rate);
+            }
+            if (TryReadInt(fields, "max_occupancy", out occupancy) && occupancy > 0)
+                parts.Add("Up to " + occupancy + (occupancy == 1 ? " guest" : " guests"));
+            if (TryReadInt(fields, "available_rooms", out open))
+                parts.Add(open + (open == 1 ? " room open" : " rooms open"));
+            return parts.Count == 0 ? "" : " | " + String.Join(" | ", parts);
+        }
+
+        private static object ReadField(IDictionary<string, object> fields, string key)
+        {
+            object value;
+            return fields.TryGetValue(key, out value) ? value : null;
+        }
+
+        private static bool TryReadDecimal(IDictionary<string, object> fields, string key, out decimal result)
+        {
+            result = 0m;
+            object value = ReadField(fields, key);
+            if (value == null) return false;
+            try { result = Convert.ToDecimal(value, CultureInfo.InvariantCulture); return result >= 0; }
+            catch (Exception) { return false; }
+        }
+
+        private static bool TryReadInt(IDictionary<string, object> fields, string key, out int result)
+        {
+            result = 0;
+            object value = ReadField(fields, key);
+            if (value == null) return false;
+            try { result = Convert.ToInt32(value, CultureInfo.InvariantCulture); return result >= 0; }
+            catch (Exception) { return false; }
         }
 
         public class FlightOption
@@ -424,13 +471,16 @@ namespace JTBVacationBooking
                 if (!String.IsNullOrWhiteSpace(cruiseNames[roomIndex])) cruiseData.Add("cruise_name", cruiseNames[roomIndex]);
                 var cruiseReply = PostBooking(cruiseEndpoint, cruiseData);
                 if (cruiseReply == null || !cruiseReply.success || String.IsNullOrWhiteSpace(cruiseReply.room_number)) throw new InvalidOperationException();
-                lines.Add("Cruise (" + (IsCruiseDemoMode ? "Demo" : "Live") + "): " + roomTypes[roomIndex] + ", room " + cruiseReply.room_number + Reference(cruiseReply));
+                string cruiseLabel = String.IsNullOrWhiteSpace(cruiseNames[roomIndex]) ? roomTypes[roomIndex] : cruiseNames[roomIndex] + " - " + roomTypes[roomIndex];
+                lines.Add("Cruise (" + (IsCruiseDemoMode ? "Demo" : "Live") + "): " + cruiseLabel + ", room " + cruiseReply.room_number + Reference(cruiseReply));
 
                 string header = (IsAirlineDemoMode && IsCruiseDemoMode)
                     ? "SIMULATED booking confirmed — no real reservation."
                     : (!IsAirlineDemoMode && IsCruiseDemoMode)
                         ? "Booking processed: Flight seats persisted in LIVE Airline database; Cruise room confirmed in Demo mode."
-                        : "Booking confirmed by the configured live services.";
+                        : (!IsAirlineDemoMode && !IsCruiseDemoMode)
+                            ? "Booking confirmed: Flight seats and cruise room persisted in the LIVE Airline and Cruise databases."
+                            : "Booking confirmed by the configured live services.";
                 BookingMessage.Text = header + "\n" + String.Join("\n", lines);
             }
             catch (Exception ex)

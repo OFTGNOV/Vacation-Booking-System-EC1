@@ -5,10 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>JTB Airline System</title>
-    <link href="~/Airline/Content/Airline.css" rel="stylesheet" runat="server" />
+    <link href="~/Content/AdminPortal.css" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
-<body>
+<body data-portal="airline">
 <form id="airlineForm" runat="server">
     <header class="airline-header">
         <div class="airline-nav-wrap">
@@ -26,6 +26,7 @@
                 <asp:HyperLink ID="NavBookings" runat="server" NavigateUrl="~/Airline/Bookings.aspx">Bookings</asp:HyperLink>
                 <asp:HyperLink ID="NavTestServices" runat="server" NavigateUrl="~/Airline/TestServices.aspx">Test Services</asp:HyperLink>
                 <asp:HyperLink ID="NavSoapWsdl" runat="server" NavigateUrl="~/Airline/Services/AirlineWebService.asmx" Target="_blank">ASMX / WSDL</asp:HyperLink>
+                <a class="nav-switch" href="~/Cruise/Default.aspx" runat="server">Cruise Portal</a>
                 <asp:HyperLink ID="NavMainSite" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-return">&larr; Vacation Site</asp:HyperLink>
             </nav>
         </div>
