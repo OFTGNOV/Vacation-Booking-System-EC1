@@ -61,12 +61,12 @@ $httpsBinding.SetAttribute("bindingInformation", "*:${HttpsPort}:localhost")
 
 $xml.Save($configPath)
 
-Write-Host "JTB Vacation Booking + Airline System ready on IIS Express:" -ForegroundColor Cyan
+Write-Host "JTB Vacation Booking + Airline & Cruise Systems ready on IIS Express:" -ForegroundColor Cyan
 Write-Host "  Main Vacation Site : http://localhost:$HttpPort/Default.aspx" -ForegroundColor Green
 Write-Host "  Airline Portal     : http://localhost:$HttpPort/Airline/Default.aspx" -ForegroundColor Green
-Write-Host "  JSON Availability  : http://localhost:$HttpPort/Airline/Services/AirlineAvailability.ashx" -ForegroundColor Yellow
-Write-Host "  JSON Booking       : http://localhost:$HttpPort/Airline/Services/AirlineBooking.ashx" -ForegroundColor Yellow
-Write-Host "  SOAP / ASMX WSDL   : http://localhost:$HttpPort/Airline/Services/AirlineWebService.asmx?WSDL" -ForegroundColor Yellow
+Write-Host "  Cruise Portal      : http://localhost:$HttpPort/Cruise/Default.aspx" -ForegroundColor Green
+Write-Host "  Airline Services   : http://localhost:$HttpPort/Airline/Services/AirlineWebService.asmx?WSDL" -ForegroundColor Yellow
+Write-Host "  Cruise Services    : http://localhost:$HttpPort/Cruise/Services/CruiseWebService.asmx?WSDL" -ForegroundColor Yellow
 Write-Host "  HTTPS Binding      : https://localhost:$HttpsPort/Default.aspx" -ForegroundColor DarkCyan
 
 if ($OpenBrowser) {
