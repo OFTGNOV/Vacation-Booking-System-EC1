@@ -5,14 +5,24 @@
       "database": "AirlineSystem_Local",
       "authenticationType": "Integrated",
       "profileName": "AirlineSystem LocalDB (Member 3)",
-      "connectionString": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=AirlineSystem_Local;Integrated Security=True;Connect Timeout=10"
+      "groupId": "ROOT",
+      "id": "3ab1a6d9-81f4-44fc-9a36-e509a773559b"
+    },
+    {
+      "server": "(LocalDB)\\MSSQLLocalDB",
+      "database": "CruiseSystem_Local",
+      "authenticationType": "Integrated",
+      "profileName": "CruiseSystem LocalDB (Member 4)",
+      "groupId": "ROOT",
+      "id": "42f2a3a6-315d-49e2-89e0-db5a26c94501"
     },
     {
       "server": "(LocalDB)\\MSSQLLocalDB",
       "database": "JTBVacationBooking_Local",
       "authenticationType": "Integrated",
       "profileName": "JTBVacationBooking LocalDB (Member 1)",
-      "connectionString": "Data Source=(LocalDB)\\MSSQLLocalDB;Initial Catalog=JTBVacationBooking_Local;Integrated Security=True;Connect Timeout=10"
+      "groupId": "ROOT",
+      "id": "75419347-ac5b-4efc-b491-963fc1934de0"
     }
   ]
 }
