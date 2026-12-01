@@ -1,0 +1,47 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Cruise.Master.cs" Inherits="JTBVacationBooking.Cruise.CruiseMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JTB Cruise Admin System</title>
+    <link href="~/Content/AdminPortal.css" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body data-portal="cruise">
+<form id="cruiseForm" runat="server">
+    <header class="portal-header">
+        <div class="portal-nav-wrap">
+            <a class="portal-brand" href="~/Cruise/Default.aspx" runat="server">
+                <span class="portal-badge">CRU</span>
+                <span>
+                    JTB Cruise Admin System
+                    <span class="portal-brand-sub">Ships, Cabins &amp; Web Services (Member 4)</span>
+                </span>
+            </a>
+            <nav class="portal-nav" aria-label="Cruise Admin System">
+                <asp:HyperLink ID="NavDashboard" runat="server" NavigateUrl="~/Cruise/Default.aspx">Dashboard</asp:HyperLink>
+                <asp:HyperLink ID="NavCruises" runat="server" NavigateUrl="~/Cruise/Cruises.aspx">Cruises</asp:HyperLink>
+                <asp:HyperLink ID="NavRooms" runat="server" NavigateUrl="~/Cruise/Rooms.aspx">Rooms &amp; Types</asp:HyperLink>
+                <asp:HyperLink ID="NavBookings" runat="server" NavigateUrl="~/Cruise/Bookings.aspx">Bookings</asp:HyperLink>
+                <asp:HyperLink ID="NavTestServices" runat="server" NavigateUrl="~/Cruise/TestServices.aspx">Test Services</asp:HyperLink>
+                <asp:HyperLink ID="NavSoapWsdl" runat="server" NavigateUrl="~/Cruise/Services/CruiseWebService.asmx" Target="_blank">ASMX / WSDL</asp:HyperLink>
+                <a class="nav-switch" href="~/Airline/Default.aspx" runat="server">Airline Portal</a>
+                <asp:HyperLink ID="NavMainSite" runat="server" NavigateUrl="~/Default.aspx" CssClass="nav-return">&larr; Vacation Site</asp:HyperLink>
+            </nav>
+        </div>
+    </header>
+
+    <main class="portal-shell">
+        <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+    </main>
+
+    <footer class="portal-footer">
+        <div class="portal-footer-inner">
+            <span><strong>JTB Cruise Admin System</strong> &middot; SQL Server LocalDB (<code>CruiseSystem.mdf</code>)</span>
+            <span>Endpoints: <code>CruiseAvailability.ashx</code> &middot; <code>CruiseBooking.ashx</code> &middot; <code>CruiseWebService.asmx</code></span>
+        </div>
+    </footer>
+</form>
+</body>
+</html>
